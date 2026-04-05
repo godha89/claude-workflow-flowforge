@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.Optional;
 
 /**
  * Core workflow orchestration engine.
@@ -48,7 +49,8 @@ public class WorkflowEngine {
     private final EligibilityExecutor eligibilityExecutor;
     private final StateMachine stateMachine;
     private final RestProcessExecutor restExecutor;
-    private final RabbitMQProcessExecutor rabbitMQExecutor;
+    private final Optional<RabbitMQProcessExecutor> rabbitMQExecutor;
+
     private final WorkflowLogger workflowLogger;
     private final ObjectMapper objectMapper;
 
@@ -223,8 +225,15 @@ public class WorkflowEngine {
                 }
 
             } else if (step.getType() == ProcessType.RABBITMQ) {
+                if (rabbitMQExecutor.isEmpty()) {
+                    log.error("[{}] RabbitMQ step [{}] cannot be executed — RabbitMQ is not enabled (flowforge.rabbitmq.required=false)",
+                        instance.getId(), step.getId());
+                    markFailed(instance.getId(), "RabbitMQ is not enabled. Set flowforge.rabbitmq.required=true to use async steps.");
+                    return false;
+                }
+                
                 RabbitMQProcessExecutor.PublishResult pub =
-                    rabbitMQExecutor.publish(step, instance, context);
+                    rabbitMQExecutor.get().publish(step, instance, context);
 
                 if (pub.isPublished()) {
                     transition(instance, WorkflowStatus.AWAITING_ASYNC, definition);

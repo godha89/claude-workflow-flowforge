@@ -37,7 +37,7 @@ dependencies {
 
     // Oracle / JPA - for workflow instance state (relational, ACID, audit trail)
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    runtimeOnly 'com.oracle.database.jdbc:ojdbc11:23.4.0.24.05'
+    runtimeOnly 'org.postgresql:postgresql:42.7.7' // Using PostgreSQL as the relational database
 
     // HTTP client for REST process executor
     implementation 'org.springframework.boot:spring-boot-starter-webflux'

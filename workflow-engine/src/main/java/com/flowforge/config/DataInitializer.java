@@ -7,6 +7,7 @@ import com.flowforge.model.enums.ProcessType;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,12 @@ public class DataInitializer implements CommandLineRunner {
     private static final Logger log = LogManager.getLogger(DataInitializer.class);
 
     private final WorkflowDefinitionRepository definitionRepository;
+
+    @Value("${flowforge.mock-services.host}")
+    private String mockServicesHost;
+
+    @Value("${flowforge.mock-services.port}")
+    private int mockServicesPort;
 
     @Override
     public void run(String... args) {
@@ -76,7 +83,7 @@ public class DataInitializer implements CommandLineRunner {
         creditPull.setId("credit_bureau_pull");
         creditPull.setType(ProcessType.REST);
         creditPull.setDescription("Pull credit bureau data");
-        creditPull.setEndpoint("http://mock-services:8081/credit/pull");
+        creditPull.setEndpoint("http://" + mockServicesHost + ":" + mockServicesPort + "/credit/pull");
         creditPull.setMethod("POST");
         creditPull.setTimeoutMs(5000);
         creditPull.setResponseMapping(Map.of("creditScore", "credit_score", "bureau", "bureau_name"));
@@ -147,7 +154,7 @@ public class DataInitializer implements CommandLineRunner {
         transfer.setId("execute_transfer");
         transfer.setType(ProcessType.REST);
         transfer.setDescription("Execute the wire transfer");
-        transfer.setEndpoint("http://mock-services:8081/transfers/execute");
+        transfer.setEndpoint("http://" + mockServicesHost + ":" + mockServicesPort + "/transfers/execute");
         transfer.setMethod("POST");
         transfer.setTimeoutMs(8000);
 
@@ -190,7 +197,7 @@ public class DataInitializer implements CommandLineRunner {
         createAccount.setId("create_account");
         createAccount.setType(ProcessType.REST);
         createAccount.setDescription("Create account in core banking");
-        createAccount.setEndpoint("http://mock-services:8081/accounts/create");
+        createAccount.setEndpoint("http://" + mockServicesHost + ":" + mockServicesPort + "/accounts/create");
         createAccount.setMethod("POST");
         createAccount.setTimeoutMs(5000);
 

@@ -3,37 +3,6 @@ version: '3.9'
 services:
 
   # ── FlowForge Workflow Engine ────────────────────────────────────────────────
-  workflow-engine:
-    build:
-      context: ./workflow-engine
-      dockerfile: Dockerfile
-    container_name: flowforge-engine
-    ports:
-      - "8080:8080"
-    environment:
-      SPRING_PROFILE: default
-      MONGO_URI: mongodb://mongo:27017/flowforge
-      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
-      ORACLE_USER: flowforge
-      ORACLE_PASS: flowforge123
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      RABBITMQ_USER: flowforge
-      RABBITMQ_PASS: flowforge123
-      LOG_DIR: /var/log/flowforge
-      APP_ENV: docker
-    volumes:
-      - engine-logs:/var/log/flowforge
-    depends_on:
-      mongo:
-        condition: service_healthy
-      oracle:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - flowforge-net
-    restart: unless-stopped
 
   # ── MongoDB (Workflow Definitions) ───────────────────────────────────────────
   mongo:
@@ -64,6 +33,7 @@ services:
       ORACLE_PASSWORD: flowforge123
       APP_USER: flowforge
       APP_USER_PASSWORD: flowforge123
+      ORACLE_CHARACTERSET: AL32UTF8
     volumes:
       - oracle-data:/opt/oracle/oradata
     healthcheck:
@@ -75,27 +45,6 @@ services:
     networks:
       - flowforge-net
 
-  # ── RabbitMQ (Async Process Messaging) ───────────────────────────────────────
-  rabbitmq:
-    image: rabbitmq:3.13-management
-    container_name: flowforge-rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"    # Management UI
-    environment:
-      RABBITMQ_DEFAULT_USER: flowforge
-      RABBITMQ_DEFAULT_PASS: flowforge123
-      RABBITMQ_DEFAULT_VHOST: /
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    networks:
-      - flowforge-net
 
   # ── Mock Downstream Services (Python/Flask) ──────────────────────────────────
   mock-services:
@@ -118,8 +67,6 @@ services:
     volumes:
       - ./ui:/usr/share/nginx/html:ro
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - workflow-engine
     networks:
       - flowforge-net
     restart: unless-stopped
@@ -127,7 +74,6 @@ services:
 volumes:
   mongo-data:
   oracle-data:
-  rabbitmq-data:
   engine-logs:
 
 networks:

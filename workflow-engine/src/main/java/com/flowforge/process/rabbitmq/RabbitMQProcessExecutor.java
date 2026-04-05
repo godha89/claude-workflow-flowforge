@@ -2,7 +2,6 @@ package com.flowforge.process.rabbitmq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowforge.engine.registry.WorkflowInstanceRepository;
-import com.flowforge.engine.core.WorkflowEngine;
 import com.flowforge.model.domain.WorkflowDefinition;
 import com.flowforge.model.domain.WorkflowInstance;
 import com.flowforge.model.enums.WorkflowStatus;
@@ -12,12 +11,12 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.AmqpHeaders;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +43,7 @@ import java.util.UUID;
  */
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "flowforge.rabbitmq.required", havingValue = "true")
 public class RabbitMQProcessExecutor {
 
     private static final Logger log = LogManager.getLogger(RabbitMQProcessExecutor.class);

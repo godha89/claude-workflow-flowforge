@@ -10,15 +10,15 @@ spring:
   # MongoDB - workflow definitions & check registry (schema-flexible)
   data:
     mongodb:
-      uri: ${MONGO_URI:mongodb://mongo:27017/flowforge}
+      uri: ${MONGO_URI:mongodb://localhost:27017/flowforge}
       database: flowforge
 
   # Oracle - workflow instances, audit trail, status (relational / ACID)
   datasource:
-    url: ${ORACLE_URL:jdbc:oracle:thin:@oracle:1521/FREEPDB1}
+    url: ${ORACLE_URL:jdbc:postgresql://localhost:5432/flowforge}
     username: ${ORACLE_USER:flowforge}
-    password: ${ORACLE_PASS:flowforge}
-    driver-class-name: oracle.jdbc.OracleDriver
+    password: ${ORACLE_PASS:flowforge123}
+    driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
@@ -30,7 +30,7 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.OracleDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
 
@@ -78,12 +78,16 @@ flowforge:
     # Max concurrent workflow executions
     max-concurrent-workflows: 100
   rabbitmq:
+    required: false
     # Exchange for outbound process messages
     process-exchange: flowforge.process.exchange
     # Dead letter exchange for failed messages
     dlx-exchange: flowforge.dlx.exchange
     # Reply queue for async callbacks
     reply-queue: flowforge.reply.queue
+  mock-services:
+    host: ${MOCK_SERVICES_HOST:localhost}
+    port: ${MOCK_SERVICES_PORT:8081}
 
 logging:
   config: classpath:log4j2.xml
